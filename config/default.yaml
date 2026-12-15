@@ -1,0 +1,52 @@
+# ============================================================
+# PointNet / ModelNet10 配置文件
+# 所有相对路径都相对于项目根目录（本文件上一级）解析。
+# 训练时可以用 --data-root 临时指定原始数据所在目录。
+# ============================================================
+
+project:
+  name: PointNet-ModelNet10
+  seed: 42
+
+data:
+  # 原始数据根目录；默认就是项目根目录。
+  # 本项目的 data/ 与 test/ 都在根目录下。
+  root: .
+  metadata: data/metadata_remaining.csv       # 有标签数据的清单
+  mapping: test/class_id_mapping.txt          # 类别名 -> 类别 ID
+  unlabeled_dir: test/test_pointcloud         # 494 个待分类 OFF 文件
+  preprocessed_dir: outputs/preprocessed      # 预处理后的 .npz 缓存
+
+  # 每个点云从 mesh 表面均匀采样多少个点
+  num_points: 1024
+  # 数据预处理时并行使用的进程数。
+  # 预处理只做一次，设为 1 最简单、最稳定；想加速可改成 8（Windows 多进程）。
+  sampling_workers: 1
+  # DataLoader 的进程数。点云已全部读入内存，0 在 Windows 上最简单稳定。
+  num_workers: 0
+
+model:
+  num_classes: 10
+  dropout: 0.3
+  # 是否使用 64x64 的 feature transform（PointNet 原论文结构）
+  use_feature_transform: true
+
+train:
+  epochs: 120
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  # 学习率在第 50、90 个 epoch 乘以 0.3
+  lr_milestones: [50, 90]
+  lr_gamma: 0.3
+  # 正交正则项权重（约束 T-Net 输出的变换矩阵接近正交矩阵）
+  orthogonal_weight: 0.001
+  # 混合精度训练，显存更省、速度更快
+  amp: true
+  grad_clip: 1.0
+
+# 输出目录
+output:
+  checkpoint_dir: outputs/checkpoints
+  log_dir: outputs/logs
+  prediction_dir: outputs/predictions

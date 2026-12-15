@@ -1,0 +1,25 @@
+# Raw ModelNet meshes and generated training artifacts
+*.off
+/outputs/
+*.pth
+*.pt
+*.npy
+*.npz
+*.log
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
